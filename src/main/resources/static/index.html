@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="Plan, prioritize, and track tasks on your Taskline board.">
+  <title>Taskline | My tasks</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="mode.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="account.js"></script>
+</head>
+<body>
+  <main id="account-page" class="account-page" hidden>
+    <section class="account-intro">
+      <div class="brand"><span class="logo" aria-hidden="true">✓</span>Taskline</div>
+      <h1>Make time for what matters.</h1>
+      <p>See what’s due, choose your next step, and focus on one task at a time.</p>
+    </section>
+    <section class="account-panel">
+      <div class="switcher" role="group" aria-label="Account access">
+        <button id="login-tab" type="button">Log in</button><button id="register-tab" type="button">Register</button>
+      </div>
+      <h2 id="account-title">Log in</h2>
+      <form id="account-form">
+        <label id="name-label" hidden>Name<input name="displayName" maxlength="80" autocomplete="name"></label>
+        <label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+        <label>Password<input name="password" type="password" maxlength="128" required></label>
+        <p id="account-error" class="feedback" role="alert" hidden></p>
+        <button id="account-submit" class="primary">Log in</button>
+      </form>
+      <div id="demo-access" hidden><p>This demo saves accounts and tasks in this browser. Use a made-up email and password.</p><button id="try-demo" class="secondary">Try sample workspace</button></div>
+    </section>
+  </main>
+  <aside id="sidebar" class="sidebar" hidden>
+    <a class="brand" href="./"><span class="logo" aria-hidden="true">✓</span>Taskline</a>
+    <nav aria-label="Task views">
+      <p class="nav-label">WORKSPACE</p>
+      <button class="nav-button" data-view="today"><span aria-hidden="true">◷</span> Today</button>
+      <button class="nav-button active" data-view="board"><span aria-hidden="true">▥</span> Task board</button>
+      <button class="nav-button" data-view="list"><span aria-hidden="true">☷</span> All tasks</button>
+      <button class="nav-button" data-view="profile"><span aria-hidden="true">◎</span> Profile</button>
+    </nav>
+    <div class="workspace"><span class="workspace-icon" aria-hidden="true">P</span><div><strong>Personal workspace</strong></div></div>
+  </aside>
+  <div id="workspace-page" class="page" hidden>
+    <header class="topbar"><span>Workspace</span><span class="slash" aria-hidden="true">/</span><strong id="section-name">My tasks</strong><span id="profile-name"></span></header>
+    <main id="profile-page" hidden>
+      <div class="heading"><div><h1>Your profile<span>.</span></h1><p>Manage your name and focus preferences.</p></div></div>
+      <form id="profile-form" class="panel">
+        <label>Display name<input name="displayName" maxlength="80" required></label>
+        <label>Email<input name="email" type="email" readonly></label>
+        <label>Focus session length (minutes)<input name="focusMinutes" type="number" min="5" max="90" required></label>
+        <p id="profile-feedback" class="feedback" role="status" hidden></p>
+        <div class="profile-actions"><button class="primary">Save profile</button><button id="logout" type="button" class="secondary">Log out</button></div>
+      </form>
+    </main>
+    <main id="task-page">
+      <div class="heading">
+        <div><h1><span id="view-title">My tasks</span><span>.</span></h1><p id="view-description">Plan your work and track what gets done.</p></div>
+        <button id="new-task" class="primary"><span aria-hidden="true">＋</span> New task</button>
+      </div>
+      <section id="today-panel" class="today-grid" aria-label="Today" hidden>
+        <article class="panel next-panel"><h2>Up next</h2><div id="recommendation"></div></article>
+        <article class="panel timer-panel"><h2>Focus timer</h2><p id="focus-task">Start a session for any task.</p>
+          <div id="timer-value" aria-label="Time remaining">25:00</div>
+          <div class="profile-actions"><button id="timer-toggle" class="primary">Start</button><button id="timer-reset" class="secondary">Reset</button></div>
+          <p id="timer-feedback" role="status" hidden></p>
+        </article>
+      </section>
+      <h2 id="due-heading" hidden>Due today or overdue</h2>
+      <section class="stats" aria-label="Task overview" id="stats"></section>
+      <div id="toolbar" class="toolbar">
+        <div class="switcher" role="group" aria-label="View">
+          <button data-view="board" class="active"><span aria-hidden="true">▥</span> Board</button>
+          <button data-view="list"><span aria-hidden="true">☷</span> List</button>
+        </div>
+        <div class="filters">
+          <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search tasks" placeholder="Search tasks…"></label>
+          <select id="priority-filter" aria-label="Filter by priority">
+            <option value="">All priorities</option><option value="HIGH">High priority</option><option value="MEDIUM">Medium priority</option><option value="LOW">Low priority</option>
+          </select>
+        </div>
+      </div>
+      <p id="notice" role="status" hidden></p>
+      <section id="tasks" class="board" aria-label="Tasks"><p>Loading tasks…</p></section>
+    </main>
+  </div>
+  <dialog id="editor">
+    <form id="task-form">
+      <div class="dialog-heading"><h2 id="dialog-title">New task</h2><button type="button" id="close-editor" class="icon-button" aria-label="Close">×</button></div>
+      <label>Title<input name="title" maxlength="100" required placeholder="What needs to be done?"></label>
+      <label>Description<textarea name="description" rows="3" maxlength="500" placeholder="Add details…"></textarea></label>
+      <label>Next small step<input name="nextStep" maxlength="160" placeholder="e.g. Write the first three bullet points"></label>
+      <div class="form-row">
+        <label>Status<select name="status"><option value="TODO">To do</option><option value="IN_PROGRESS">In progress</option><option value="DONE">Done</option></select></label>
+        <label>Priority<select name="priority"><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option></select></label>
+      </div>
+      <label>Due date<input type="date" name="dueDate"></label>
+      <p id="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" id="delete-task" class="danger" hidden>Delete task</button><button type="button" id="cancel" class="secondary">Cancel</button><button class="primary" type="submit">Save task</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
