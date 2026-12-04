@@ -1,68 +1,73 @@
-# Taskline
+# TaskLine
 
-Taskline includes a Today view with a suggested next task, editable next steps, a focus timer, and a Kanban board with search, priority filters, due dates, drag-and-drop, and a list view.
+TaskLine is a full-stack task manager built with Java 21, Spring Boot, and MySQL. It helps users see what’s due, decide what to work on next, and focus on one task at a time.
 
-## Run with MySQL on Windows
+## Features
 
-1. Extract the ZIP and open the `Taskline` folder containing `pom.xml`.
-2. Install JDK 21 and Maven. In PowerShell, run `mvn -v` to confirm Maven uses Java 21.
-3. In MySQL Workbench, open your local administrator connection. Open `database/setup-mysql.sql`, replace the password placeholder in the editor, and run the script once. If you already created the database and app user, use that account instead.
-4. In PowerShell, from the folder containing `pom.xml`, run:
+- **Personal workspaces** with account registration, login, and logout. Each account has its own tasks.
+- **Kanban board and list view** for creating, editing, searching, filtering, and moving tasks between To do, In progress, and Done.
+- **Today view** with due and overdue tasks and an **Up next** suggestion based on deadlines and priority.
+- **Next small step** field to turn a broad task into a concrete action.
+- **Task-linked focus timer** with pause, resume, and reset.
+- **User profile** with an editable display name and preferred focus duration.
 
-```powershell
-$env:TASKLINE_DB_PASSWORD = [System.Net.NetworkCredential]::new(
-    '', (Read-Host 'MySQL password for taskline_app' -AsSecureString)
-).Password
-mvn spring-boot:run "-Dspring-boot.run.profiles=mysql"
-```
+## Tech stack
 
-The default connection is `jdbc:mysql://localhost:3306/taskline` as `taskline_app`. If your settings differ, set `TASKLINE_DB_URL` or `TASKLINE_DB_USER` in the same PowerShell window. Spring Boot creates the tables on first start. Open http://localhost:8080, register, and create a task. In Workbench run `SHOW TABLES FROM taskline;` and check for `taskline_account` and `task`. Restart the app and log in again to check that your task persisted.
+| Area | Technology |
+| --- | --- |
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Java 21, Spring Boot, REST APIs, embedded Tomcat |
+| Data access | Spring Data JPA, Hibernate |
+| Database | MySQL, with H2 available for local testing |
+| Build and deployment | Maven, Docker |
 
-## Run with H2
+## Run locally with MySQL
 
-Install JDK 21 and Maven 3.6.3 or newer. In the folder containing `pom.xml` run:
+**Requirements:** JDK 21, Maven, and a running local MySQL Server.
 
-```sh
-mvn spring-boot:run
-```
+1. For a fresh setup, open `database/setup-mysql.sql` in MySQL Workbench. Replace the password placeholder in the SQL editor and run the script once using a MySQL admin connection. If you already have the `taskline` database and app user, skip this step.
+2. Open PowerShell in the folder containing `pom.xml`. Run:
 
-Open http://localhost:8080 and register an account. Each account has its own tasks and a profile with an editable name and focus duration. Existing local tasks are transferred to the first account registered after upgrading. H2 creates `data/taskline.mv.db` on first use and keeps tasks across restarts. Run Maven from the same folder each time so it opens the same database.
+   ```powershell
+   $env:TASKLINE_DB_PASSWORD = [System.Net.NetworkCredential]::new(
+       '', (Read-Host 'MySQL password for taskline_app' -AsSecureString)
+   ).Password
+
+   mvn spring-boot:run "-Dspring-boot.run.profiles=mysql"
+   ```
+
+3. Open [http://localhost:8080](http://localhost:8080), register an account, and create a task.
+
+The local MySQL profile defaults to `jdbc:mysql://localhost:3306/taskline` and the `taskline_app` user. Set `TASKLINE_DB_URL` or `TASKLINE_DB_USER` if your setup uses different values.
+
+### Run from Eclipse
+
+Open **Run Configurations → Java Application → TasklineApplication**. Set the main class to `com.taskline.TasklineApplication`, add `--spring.profiles.active=mysql` under **Program arguments**, and set `TASKLINE_DB_PASSWORD` under **Environment**. Click **Apply → Run**.
+
+### Run with H2
+
+To try the app locally with H2, run `mvn spring-boot:run` without activating the `mysql` profile. This uses a separate local database.
+
+## Deploy with Docker and MySQL
+
+Build the app using the root `Dockerfile`. The container activates the `mysql` and `production` profiles and listens on the platform’s `PORT` or `8080` by default.
+
+Set these variables on the hosting platform:
+
+| Variable | Value |
+| --- | --- |
+| `TASKLINE_DB_URL` | JDBC URL for the hosted MySQL database |
+| `TASKLINE_DB_USER` | Hosted MySQL username |
+| `TASKLINE_DB_PASSWORD` | Hosted MySQL password |
+
+Expose the app over HTTPS so the browser can send its secure session cookie. Keep database credentials in the hosting platform’s environment settings.
 
 ## Project structure
 
-- `src/main/java/com/taskline` contains the Spring Boot entry point.
-- `task/TaskController.java` exposes the REST API.
-- `task/TaskService.java` handles task operations.
-- `task/TaskRepository.java` uses Spring Data JPA and Hibernate to read and write H2.
-- `src/main/resources/static` contains the interface.
-- `src/main/resources/application.properties` configures the local database and server.
-
-## REST endpoints
-
-Register and sign in via `POST /api/account/register` and `POST /api/account/login`. Both return the profile and establish a cookie session. `GET /api/account` reads your profile, `PUT /api/account` updates the display name and focus duration, and `POST /api/account/logout` with a JSON body ends the session. Task endpoints require that session and only operate on the signed-in account's tasks.
-
-The hosted demo keeps its accounts, tasks, and preferences in browser storage. Use sample credentials for registration or open the sample workspace.
-
-| Method | Path | Result |
-| --- | --- | --- |
-| GET | /api/tasks | List tasks |
-| GET | /api/tasks/{id} | Read one task |
-| POST | /api/tasks | Create a task |
-| PUT | /api/tasks/{id} | Replace a task's editable fields |
-| DELETE | /api/tasks/{id} | Delete a task |
-
-Example POST or PUT JSON:
-
-```json
-{
-  "title": "Review the database schema",
-  "description": "Check the Task entity and its fields.",
-  "nextStep": "Compare Task fields against the form",
-  "status": "TODO",
-  "priority": "MEDIUM",
-  "dueDate": null
-}
-```
-
-Status values are `TODO`, `IN_PROGRESS`, and `DONE`. Priority values are `LOW`, `MEDIUM`, and `HIGH`. Dates use `YYYY-MM-DD`; use null for no due date.
-
+| Path | Purpose |
+| --- | --- |
+| `src/main/java/com/taskline/account` | Registration, login, sessions, and profile settings |
+| `src/main/java/com/taskline/task` | Task APIs, business logic, and database access |
+| `src/main/resources/static` | Browser interface |
+| `database/setup-mysql.sql` | Initial local MySQL setup |
+| `Dockerfile` | Container build and startup |
